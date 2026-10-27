@@ -1,5 +1,7 @@
 # 🧶 Craft Club
 
+> Cloudflare version: [dabble-cloudflare](https://github.com/nikkimasani/dabble-cloudflare) · https://dabble-cloudflare.pages.dev
+
 **The guilt-free headquarters for the serially hobbied.**
 
 A single-file web app for people who knit on Monday, pour resin on Wednesday, and discover punch needle by Friday. Explore the whole craft universe, track your hobby rotation, works-in-progress, supply stash, and 2am ideas — without any shame about the hibernating pile.
