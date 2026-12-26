@@ -9,9 +9,9 @@
 <title>Craft Club — HQ for Serial Hobbyists</title>
 <style>
   :root{
-    --paper:#faf4e8; --paper-2:#f3ead9; --card:#fffdf7; --ink:#3b2f26; --ink-soft:#7a6a5b;
-    --terracotta:#c4593b; --terracotta-dk:#a34428; --sage:#7d9471; --sage-dk:#5f7a54;
-    --mustard:#d9a441; --lavender:#9a8fb8; --dusty:#6f8fa8; --frog:#9aa39b;
+    --paper:#faf4e8; --paper-2:#f3ead9; --card:#fffdf7; --ink:#3b2f26; --ink-soft:#67584a;
+    --terracotta:#b04a2c; --terracotta-dk:#8f3a20; --sage:#5c7650; --sage-dk:#486040;
+    --mustard:#d9a441; --lavender:#74689a; --dusty:#4f6f88; --frog:#68726a;
     --line:#e5d9c3; --shadow:0 2px 0 #e8dcc6, 0 10px 24px -14px rgba(59,47,38,.35);
     --r:14px;
   }
@@ -42,6 +42,19 @@
   }
   nav button:hover{color:var(--ink);transform:translateY(-1px)}
   nav button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  @media(max-width:760px){
+    nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:20;background:var(--paper);margin-top:14px;padding-top:9px;padding-bottom:9px;border-bottom:1px solid var(--line);scroll-padding:0 20px}
+    nav::-webkit-scrollbar{display:none}
+    nav button{flex:none;padding:10px 15px;min-height:44px}
+    .brand .tape{display:none}
+  }
+  .card-actions .btn{margin:0 6px 8px 0}
+  .onboarding .btn{margin:0 4px 12px}
+  .see-all{display:block;margin:22px auto 0}
+  .buy-list{list-style:none;margin:10px 0 0}.buy-list li{border-top:1px solid var(--line)}
+  .buy-list label{display:flex;gap:12px;align-items:center;min-height:52px;margin:0;padding:8px 2px;text-transform:none;letter-spacing:0;font-size:1rem;font-weight:500;color:var(--ink);cursor:pointer}
+  .buy-list input{width:20px;height:20px;flex:none;padding:0;accent-color:var(--sage)}
+  .buy-list small{display:block;color:var(--ink-soft);font-size:.84rem;font-weight:400}
   main{max-width:1060px;margin:0 auto;padding:22px 20px 70px}
   section{display:none}section.on{display:block;animation:rise .25s ease}
   @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -160,12 +173,12 @@
 </header>
 
 <nav id="nav">
-  <button data-v="dash" class="on">🏡 Home</button>
-  <button data-v="make">🪄 Illustrated tutorials</button>
-  <button data-v="projects">🧶 My projects</button>
-  <button data-v="stash">📦 My supplies</button>
-  <button data-v="resources">📚 Craft resources</button>
-  <button data-v="explore">🧭 Inspiration & learning</button>
+  <button data-v="dash" class="on">Home</button>
+  <button data-v="make">Tutorials</button>
+  <button data-v="projects">Projects</button>
+  <button data-v="stash">Supplies</button>
+  <button data-v="resources">Resources</button>
+  <button data-v="explore">Inspiration</button>
 </nav>
 
 <main>
@@ -242,6 +255,7 @@
 
   <section id="v-stash">
     <div class="row"><h2>The stash</h2><button class="btn btn-t" onclick="openStashModal()">+ Add supplies</button></div>
+    <div class="panel" id="shopping" hidden></div>
     <div class="toolbar"><input id="stashSearch" type="search" placeholder="Search supplies, locations, notes…"><select id="stashSort"><option value="name">Name A–Z</option><option value="low">Low stock first</option><option value="hobby">Hobby</option></select></div>
     <div class="filters" id="stashFilters" style="margin-bottom:14px"></div>
     <div id="stashWrap"></div>
@@ -1051,7 +1065,7 @@ let view="dash";
 $("nav").addEventListener("click", e=>{
   const b=e.target.closest("button[data-v]"); if(!b) return;
   view=b.dataset.v;
-  document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x===b)); b.scrollIntoView({block:"nearest",inline:"center"});
   document.querySelectorAll("main section").forEach(s=>s.classList.toggle("on",s.id==="v-"+view));
   render();
 });
@@ -1350,11 +1364,43 @@ let guideQuery="", guideTime="any", guideReadiness="all";
 const guideById=id=>GUIDE_LIBRARY.find(g=>g.id===id);
 function tutorialCard(g){
   const visual=VISUAL_GUIDES[g.title], match=guideMatch(g);
-  return `<div class="card guide-card"><img src="${visual.image}" alt="Six visual stages for ${esc(g.title)}" style="width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;margin:8px 0 12px"><h3>${esc(g.title)}</h3><p class="meta">Illustrated tutorial · ${visual.steps.length} detailed steps</p><div class="project-facts"><span class="fact">${match.matched.length}/${match.needs.length} supplies matched</span><span class="fact ${match.missing.length?"missing":"ready"}">${match.missing.length?supplyCountLabel(match.missing.length):"supplies ready"}</span></div><div class="card-actions"><button class="btn btn-t" onclick="openVisualWalkthrough('${g.id}')">Start tutorial</button><button class="mini" onclick="openGuide('${g.id}')">View materials</button></div></div>`;
+  return `<div class="card guide-card"><img src="${visual.image}" alt="Six visual stages for ${esc(g.title)}" loading="lazy" decoding="async" style="width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;margin:8px 0 12px"><h3>${esc(g.title)}</h3><p class="meta">Illustrated tutorial · ${visual.steps.length} detailed steps</p><div class="project-facts"><span class="fact">${match.matched.length}/${match.needs.length} supplies matched</span><span class="fact ${match.missing.length?"missing":"ready"}">${match.missing.length?supplyCountLabel(match.missing.length):"supplies ready"}</span></div><div class="card-actions"><button class="btn btn-t" onclick="openVisualWalkthrough('${g.id}')">Start tutorial</button><button class="mini" onclick="openGuide('${g.id}')">View materials</button></div></div>`;
 }
+let tutorialsShown=12;
 function renderTutorials(){
-  const tutorials=GUIDE_LIBRARY.filter(g=>VISUAL_GUIDES[g.title]);
-  [$("tutorialGrid"),$("homeTutorialGrid")].forEach(el=>{ if(el) el.innerHTML=tutorials.map(tutorialCard).join(""); });
+  const all=GUIDE_LIBRARY.filter(g=>VISUAL_GUIDES[g.title]);
+  // Home features six: the ones closest to ready with the supplies on hand, varied by craft.
+  const seen={}, ranked=all.map((g,i)=>({g,i,m:state.stash.length?guideMatch(g).missing.length:0})).sort((a,b)=>a.m-b.m||a.i-b.i).filter(x=>(seen[x.g.craft]=(seen[x.g.craft]||0)+1)<=1).slice(0,6).map(x=>x.g);
+  const home=$("homeTutorialGrid"), page=$("tutorialGrid");
+  if(home){ home.innerHTML=ranked.map(tutorialCard).join(""); moreButton(home,`See all ${all.length} tutorials`,()=>{ document.querySelector('[data-v=make]').click(); scrollTo(0,0); }); }
+  if(page){ page.innerHTML=all.slice(0,tutorialsShown).map(tutorialCard).join(""); moreButton(page,all.length>tutorialsShown?`Show ${Math.min(12,all.length-tutorialsShown)} more`:"",()=>{ tutorialsShown+=12; renderTutorials(); }); }
+}
+function moreButton(grid,label,fn){
+  let b=grid.nextElementSibling; if(!b||!b.classList.contains("see-all")){ b=document.createElement("button"); b.type="button"; b.className="btn btn-t see-all"; grid.after(b); }
+  b.hidden=!label; b.style.display=label?"":"none"; b.textContent=label; b.onclick=fn;
+}
+/* Everything your open projects still need, in one list. Ticking it adds it to your supplies. */
+function shoppingList(){
+  const map=new Map();
+  state.projects.filter(p=>!["finished","frogged"].includes(p.status)).forEach(p=>projectSupplyCheck(p).missing.forEach(n=>{
+    const k=n.trim().toLowerCase(); if(!k) return; const row=map.get(k)||{name:n.trim(),hobbyId:p.hobbyId,projects:[]};
+    if(!row.projects.includes(p.name)) row.projects.push(p.name); map.set(k,row);
+  }));
+  return [...map.values()];
+}
+function renderShopping(){
+  const box=$("shopping"); if(!box) return; const rows=shoppingList(); box.hidden=!rows.length;
+  box.innerHTML=rows.length?`<div class="row" style="margin-bottom:0"><h2 style="font-size:1.25rem">Shopping list</h2><button class="btn btn-s" type="button" onclick="sendShopping()">${navigator.share?"Send list":"Copy list"}</button></div><p class="details-note">What your open projects still need. Tick something off when you have it and it joins your supplies.</p><ul class="buy-list">${rows.map((r,i)=>`<li><label><input type="checkbox" onchange="gotSupply(${i})"><span>${esc(r.name)}<small>${esc(r.projects.join(", "))}</small></span></label></li>`).join("")}</ul>`:"";
+}
+function gotSupply(i){
+  const r=shoppingList()[i]; if(!r) return;
+  state={...state,stash:[...state.stash,{id:uid(),hobbyId:r.hobbyId||null,name:r.name,qty:1,unit:"",location:"",note:""}]};
+  save(); render(); toast(`${r.name} added to your supplies`);
+}
+async function sendShopping(){
+  const text=shoppingList().map(r=>r.name).join("\n");
+  if(navigator.share){ try{ await navigator.share({title:"Craft supplies",text}); return; }catch(e){ if(e.name==="AbortError") return; } }
+  try{ await navigator.clipboard.writeText(text); toast("List copied"); }catch(e){ toast("Copying isn’t allowed here"); }
 }
 function openGuide(id){
   const g=guideById(id); if(!g) return; const match=guideMatch(g), steps=guideSteps(g);
@@ -1380,7 +1426,7 @@ function launchGuide(id){
 function guideCard(g){
   const match=guideMatch(g), time=g.difficulty===1?"15–30 min":"~1 hour";
   const visual=VISUAL_GUIDES[g.title];
-  return `<div class="card guide-card"><div class="washi"></div><div class="guide-visual">${visual?`<img src="${visual.image}" alt="Visual tutorial preview for ${esc(g.title)}">`:g.emoji}</div><h3>${esc(g.title)}</h3><p class="meta">${visual?"Illustrated tutorial":`Inspiration prompt · ${esc(g.craft)}`}</p><div class="project-facts"><span class="fact">${match.matched.length}/${match.needs.length} supplies matched</span><span class="fact ${match.missing.length?"missing":"ready"}">${match.missing.length?`${match.missing.length} ${match.missing.length===1?"supply":"supplies"} to find`:"ready to make"}</span>${visual?`<span class="fact ready">visual guide</span>`:""}</div><p class="details-note">${esc(g.blurb)}</p><div class="card-actions"><button class="mini" onclick="openGuide('${g.id}')">${visual?"Open illustrated tutorial":"View idea"}</button></div></div>`;
+  return `<div class="card guide-card"><div class="washi"></div><div class="guide-visual">${visual?`<img src="${visual.image}" alt="Visual tutorial preview for ${esc(g.title)}" loading="lazy" decoding="async">`:g.emoji}</div><h3>${esc(g.title)}</h3><p class="meta">${visual?"Illustrated tutorial":`Inspiration prompt · ${esc(g.craft)}`}</p><div class="project-facts"><span class="fact">${match.matched.length}/${match.needs.length} supplies matched</span><span class="fact ${match.missing.length?"missing":"ready"}">${match.missing.length?`${match.missing.length} ${match.missing.length===1?"supply":"supplies"} to find`:"ready to make"}</span>${visual?`<span class="fact ready">visual guide</span>`:""}</div><p class="details-note">${esc(g.blurb)}</p><div class="card-actions"><button class="mini" onclick="openGuide('${g.id}')">${visual?"Open illustrated tutorial":"View idea"}</button></div></div>`;
 }
 function renderGuides(){
   const q=guideQuery.trim().toLowerCase();
@@ -1542,7 +1588,7 @@ function renderCotd(){
 }
 
 /* ---------- render root ---------- */
-function render(){ renderDash(); renderTutorials(); renderToday(); renderGuides(); renderCotd(); renderHobbies(); renderProjects(); renderStash(); renderIdeas(); renderExplore(); }
+function render(){ renderDash(); renderTutorials(); renderToday(); renderGuides(); renderCotd(); renderHobbies(); renderProjects(); renderStash(); renderShopping(); renderIdeas(); renderExplore(); }
 $("projectSearch").addEventListener("input",e=>{ projectQuery=e.target.value.trim().toLowerCase(); renderProjects(); });
 $("projectSort").addEventListener("change",e=>{ projectSort=e.target.value; renderProjects(); });
 $("stashSearch").addEventListener("input",e=>{ stashQuery=e.target.value.trim().toLowerCase(); renderStash(); });
