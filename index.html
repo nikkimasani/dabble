@@ -171,7 +171,7 @@
 <main>
   <section id="v-dash" class="on">
     <div id="onboarding"></div>
-    <div class="make-intro"><span class="tape">start here</span><h2>Make something real, without guessing.</h2><p>Choose one pictured tutorial, add the supplies you have, then follow a clear project plan. The rest of Dabble is there to support that work—not distract from it.</p><div class="card-actions"><button class="btn btn-t" onclick="document.querySelector('[data-v=make]').click()">Browse illustrated tutorials</button><button class="btn btn-ghost" onclick="openStashModal()">Add my supplies</button></div><div class="grid" id="homeTutorialGrid" style="margin-top:18px"></div></div>
+    <div class="make-intro"><span class="tape">start here</span><h2>Make something real, without guessing.</h2><p>Choose one pictured tutorial, add the supplies you have, then follow a clear project plan. The rest of Craft Club is there to support that work—not distract from it.</p><div class="card-actions"><button class="btn btn-t" onclick="document.querySelector('[data-v=make]').click()">Browse illustrated tutorials</button><button class="btn btn-ghost" onclick="openStashModal()">Add my supplies</button></div><div class="grid" id="homeTutorialGrid" style="margin-top:18px"></div></div>
     <div class="stats" id="statGrid"></div>
     <div class="dash-grid">
       <div>
@@ -220,7 +220,7 @@
     <div class="today-hero">
       <span class="tape">a little progress counts</span>
       <h2>What feels doable today?</h2>
-      <p class="meta" style="margin-top:5px">Dabble will pick a WIP that fits your actual available time and energy.</p>
+      <p class="meta" style="margin-top:5px">Craft Club will pick a WIP that fits your actual available time and energy.</p>
       <div class="choice-row" id="timeChoices"></div>
       <div class="choice-row" id="energyChoices"></div>
     </div>
@@ -983,7 +983,7 @@ async function loadCloudState(){
   if(!supabaseClient||!currentUser) return;
   const {data,error}=await supabaseClient.from("dabble_states").select("data").eq("user_id",currentUser.id).maybeSingle();
   if(error){ toast("⚠ Could not load cloud data"); return; }
-  if(data?.data){ state={...data.data,version:2,hobbies:data.data.hobbies||[],projects:data.data.projects||[],stash:data.data.stash||[],ideas:data.data.ideas||[]}; saveLocal(); render(); toast("Your Dabble data is synced ✨"); }
+  if(data?.data){ state={...data.data,version:2,hobbies:data.data.hobbies||[],projects:data.data.projects||[],stash:data.data.stash||[],ideas:data.data.ideas||[]}; saveLocal(); render(); toast("Your Craft Club data is synced ✨"); }
   else if(stateHasContent()) await syncCloud();
 }
 async function syncCloud(){
@@ -999,7 +999,7 @@ async function initCloud(){
 }
 function openAuthModal(){
   if(currentUser){ supabaseClient.auth.signOut(); return; }
-  openModal("Sync Dabble across devices",`<p class="meta" style="margin-top:10px">Create an account or sign in to keep your projects, stash, and ideas safely synced.</p><label>Email</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com"><label>Password</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters"><p class="details-note">New here? Use a new email and we’ll create your account. You may need to confirm your email before signing in.</p>`,async()=>{
+  openModal("Sync Craft Club across devices",`<p class="meta" style="margin-top:10px">Create an account or sign in to keep your projects, stash, and ideas safely synced.</p><label>Email</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com"><label>Password</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters"><p class="details-note">New here? Use a new email and we’ll create your account. You may need to confirm your email before signing in.</p>`,async()=>{
     const email=$("auth-email").value.trim(), password=$("auth-password").value; if(!email||password.length<8){ toast("Enter an email and a password with at least 8 characters"); return false; }
     let {error}=await supabaseClient.auth.signInWithPassword({email,password});
     if(error){ const signup=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}}); error=signup.error; if(!error) toast("Account created — check your email to confirm it, then sign in."); }
@@ -1169,7 +1169,7 @@ function openProjectWorkspace(id){
   const guideAction=guide ? `<button class="btn btn-s" type="button" onclick="openGuide('${guide.id}')">Open guide</button>` : "";
   const startAction=p.status!=="inprogress"&&p.status!=="finished" ? `<button class="btn btn-t" type="button" onclick="quickStatus('${p.id}','inprogress');modal.close()">Start this project</button>` : "";
   $("modalTitle").textContent=`${p.name} · project workspace`;
-  $("modalBody").innerHTML=`<p class="meta">${hobbyLabel(p.hobbyId)} · ${PROJ_STATUS[p.status]?.label||"Idea"} · ${p.progress||0}% complete</p><div class="bar"><i style="width:${p.progress||0}%"></i></div><h3 style="margin-top:18px">Your next step</h3><p class="walk-copy">${esc(p.nextStep||"Choose one small action, then add it here so Dabble can guide you next time.")}</p><h3 style="margin-top:18px">Materials</h3>${supplies.needs.length?`<ul class="supply-list">${supplies.needs.map(n=>`<li class="${supplies.missing.includes(n)?"missing":"ready"}">${supplies.missing.includes(n)?"To get: ":"In your stash: "}${esc(n)}</li>`).join("")}</ul>`:`<p class="details-note">No materials listed yet. Add them in Edit project to get a readiness check.</p>`}${p.notes?`<h3 style="margin-top:18px">Notes</h3><p class="details-note">${esc(p.notes)}</p>`:""}<div class="modal-foot"><button class="btn btn-ghost" type="button" onclick="modal.close()">Close</button><button class="btn btn-ghost" type="button" onclick="openProjectModal('${p.id}')">Edit project</button>${guideAction}${startAction}</div>`;
+  $("modalBody").innerHTML=`<p class="meta">${hobbyLabel(p.hobbyId)} · ${PROJ_STATUS[p.status]?.label||"Idea"} · ${p.progress||0}% complete</p><div class="bar"><i style="width:${p.progress||0}%"></i></div><h3 style="margin-top:18px">Your next step</h3><p class="walk-copy">${esc(p.nextStep||"Choose one small action, then add it here so Craft Club can guide you next time.")}</p><h3 style="margin-top:18px">Materials</h3>${supplies.needs.length?`<ul class="supply-list">${supplies.needs.map(n=>`<li class="${supplies.missing.includes(n)?"missing":"ready"}">${supplies.missing.includes(n)?"To get: ":"In your stash: "}${esc(n)}</li>`).join("")}</ul>`:`<p class="details-note">No materials listed yet. Add them in Edit project to get a readiness check.</p>`}${p.notes?`<h3 style="margin-top:18px">Notes</h3><p class="details-note">${esc(p.notes)}</p>`:""}<div class="modal-foot"><button class="btn btn-ghost" type="button" onclick="modal.close()">Close</button><button class="btn btn-ghost" type="button" onclick="openProjectModal('${p.id}')">Edit project</button>${guideAction}${startAction}</div>`;
   if(!modal.open) modal.showModal();
 }
 function projCard(p){
@@ -1308,7 +1308,7 @@ function refreshStats(){
 }
 function renderDash(){
   const empty=state.hobbies.length===0&&state.projects.length===0&&state.stash.length===0&&state.ideas.length===0;
-  $("onboarding").innerHTML=empty?`<div class="panel onboarding"><span class="big">🧶</span><h2>Welcome to your guilt-free craft corner.</h2><p>Start with one hobby and one project. Dabble will help you keep track of the next small step, the supplies you have, and what actually fits today.</p><button class="btn btn-t" onclick="openHobbyModal()">Add your first hobby</button> <button class="btn btn-ghost" onclick="openProjectModal()">Start a project instead</button></div>`:"";
+  $("onboarding").innerHTML=empty?`<div class="panel onboarding"><span class="big">🧶</span><h2>Welcome to your guilt-free craft corner.</h2><p>Start with one hobby and one project. Craft Club will help you keep track of the next small step, the supplies you have, and what actually fits today.</p><button class="btn btn-t" onclick="openHobbyModal()">Add your first hobby</button> <button class="btn btn-ghost" onclick="openProjectModal()">Start a project instead</button></div>`:"";
   refreshStats();
   const ob = state.hobbies.find(h=>h.status==="obsessed");
   $("obsession").innerHTML = ob
@@ -1431,7 +1431,7 @@ $("spinBtn").addEventListener("click",()=>{
 $("exportBtn").addEventListener("click",()=>{
   const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
-  a.download="dabble-backup.json"; a.click(); URL.revokeObjectURL(a.href);
+  a.download="craft-club-backup.json"; a.click(); URL.revokeObjectURL(a.href);
   toast("Backup downloaded ⬇");
 });
 $("importBtn").addEventListener("click",()=>$("importFile").click());
@@ -1445,7 +1445,7 @@ $("importFile").addEventListener("change",e=>{
       if(!confirm("Replace everything with this backup?")) return;
       state={hobbies:d.hobbies,projects:d.projects||[],stash:d.stash||[],ideas:d.ideas||[],version:2};
       save(); render(); toast("Backup restored ⬆");
-    }catch(err){ toast("⚠ That file doesn't look like a Dabble backup"); }
+    }catch(err){ toast("⚠ That file doesn't look like a Craft Club backup"); }
   };
   r.readAsText(f); e.target.value="";
 });
